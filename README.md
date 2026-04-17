@@ -64,7 +64,7 @@ musk-twitter-tracker/
 #### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/你的用户名/musk-twitter-tracker.git
+git clone https://github.com/XH-20-22/musk-twitter-tracker.git
 cd musk-twitter-tracker
 ```
 
@@ -243,8 +243,7 @@ bash scripts/start_musk_tracker.sh
 
 如有问题或建议，欢迎通过以下方式联系：
 
-- **Issue**：[GitHub Issues](https://github.com/你的用户名/musk-twitter-tracker/issues)
-- **Email**：your-email@example.com
+- **Issue**：[GitHub Issues](https://github.com/XH-20-22/musk-twitter-tracker/issues)
 
 ---
 
@@ -254,4 +253,4 @@ bash scripts/start_musk_tracker.sh
 
 ---
 
-**Made with ❤️ by [Your Name]**
+**Made with ❤️ by XH-20-22**
