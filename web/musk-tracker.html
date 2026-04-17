@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musk 推特监控台</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0a0e27;
+      color: #e0e6ed;
+      line-height: 1.6;
+    }
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      padding: 20px 40px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header .subtitle {
+      font-size: 14px;
+      color: #a0aec0;
+      margin-top: 4px;
+    }
+    .admin-panel {
+      background: #1a1f3a;
+      margin: 20px 40px;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #2d3748;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .admin-panel h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #4fd1c5;
+    }
+    .admin-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: #4fd1c5;
+      color: #0a0e27;
+    }
+    .btn-primary:hover {
+      background: #38b2ac;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(79, 209, 197, 0.3);
+    }
+    .btn-secondary {
+      background: #2d3748;
+      color: #e0e6ed;
+    }
+    .btn-secondary:hover {
+      background: #4a5568;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .status.success {
+      background: #22543d;
+      color: #9ae6b4;
+      display: block;
+    }
+    .status.error {
+      background: #742a2a;
+      color: #fc8181;
+      display: block;
+    }
+    .status.loading {
+      background: #2c5282;
+      color: #90cdf4;
+      display: block;
+    }
+    .content {
+      margin: 20px 40px;
+      display: grid;
+      gap: 20px;
+    }
+    .tweet-card {
+      background: #1a1f3a;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #2d3748;
+      transition: all 0.2s;
+    }
+    .tweet-card:hover {
+      border-color: #4fd1c5;
+      box-shadow: 0 4px 12px rgba(79, 209, 197, 0.2);
+    }
+    .tweet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+    .tweet-meta {
+      font-size: 13px;
+      color: #a0aec0;
+    }
+    .tweet-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-pinned {
+      background: #744210;
+      color: #fbd38d;
+    }
+    .badge-video {
+      background: #2c5282;
+      color: #90cdf4;
+    }
+    .tweet-text {
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+    }
+    .tweet-video {
+      width: 100%;
+      max-width: 600px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .tweet-stats {
+      display: flex;
+      gap: 20px;
+      font-size: 14px;
+      color: #a0aec0;
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tweet-link {
+      color: #4fd1c5;
+      text-decoration: none;
+      font-size: 13px;
+      margin-top: 8px;
+      display: inline-block;
+    }
+    .tweet-link:hover {
+      text-decoration: underline;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #a0aec0;
+    }
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🐦 Musk 推特监控台</h1>
+    <div class="subtitle">实时跟踪 Elon Musk 的推特动态</div>
+  </div>
+
+  <div class="admin-panel">
+    <h2>🔧 管理员控制面板</h2>
+    <div class="admin-controls">
+      <button class="btn btn-primary" id="refreshBtn">
+        <span>🔄</span> 刷新推特
+      </button>
+      <button class="btn btn-secondary" id="cleanupBtn">
+        <span>🗑️</span> 清理旧数据
+      </button>
+      <button class="btn btn-secondary" id="exportBtn">
+        <span>📦</span> 导出数据
+      </button>
+    </div>
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <div class="content" id="tweetsContainer">
+    <div class="empty-state">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+      <p>暂无推文数据，点击"刷新推特"开始抓取</p>
+    </div>
+  </div>
+
+  <script>
+    const statusMsg = document.getElementById('statusMsg');
+    const tweetsContainer = document.getElementById('tweetsContainer');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const cleanupBtn = document.getElementById('cleanupBtn');
+    const exportBtn = document.getElementById('exportBtn');
+
+    // 显示状态消息
+    function showStatus(message, type = 'loading') {
+      statusMsg.textContent = message;
+      statusMsg.className = `status ${type}`;
+      setTimeout(() => {
+        if (type !== 'loading') {
+          statusMsg.style.display = 'none';
+        }
+      }, 5000);
+    }
+
+    // 加载推文数据
+    async function loadTweets() {
+      try {
+        const response = await fetch('/api/tweets');
+        const data = await response.json();
+        renderTweets(data.tweets || []);
+      } catch (error) {
+        console.error('加载失败:', error);
+        tweetsContainer.innerHTML = '<div class="empty-state"><p>加载失败，请稍后重试</p></div>';
+      }
+    }
+
+    // 渲染推文
+    function renderTweets(tweets) {
+      if (!tweets || tweets.length === 0) {
+        tweetsContainer.innerHTML = '<div class="empty-state"><p>暂无推文数据</p></div>';
+        return;
+      }
+
+      tweetsContainer.innerHTML = tweets.map(tweet => `
+        <div class="tweet-card">
+          <div class="tweet-header">
+            <div class="tweet-meta">
+              <div>${tweet.timeText || '未知时间'} · ${tweet.type || '原创'}</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              ${tweet.pinned ? '<span class="tweet-badge badge-pinned">📌 置顶</span>' : ''}
+              ${tweet.hasVideo ? '<span class="tweet-badge badge-video">🎬 视频</span>' : ''}
+            </div>
+          </div>
+          <div class="tweet-text">${tweet.text || ''}</div>
+          ${tweet.hasVideo && tweet.videoUrl ? `
+            <video class="tweet-video" controls>
+              <source src="${tweet.videoUrl}" type="video/mp4">
+              您的浏览器不支持视频播放
+            </video>
+          ` : ''}
+          <div class="tweet-stats">
+            <div class="stat-item">💬 ${formatNumber(tweet.replies)}</div>
+            <div class="stat-item">🔄 ${formatNumber(tweet.retweets)}</div>
+            <div class="stat-item">❤️ ${formatNumber(tweet.likes)}</div>
+          </div>
+          ${tweet.url ? `<a href="${tweet.url}" target="_blank" class="tweet-link">查看原推 →</a>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // 格式化数字
+    function formatNumber(num) {
+      if (!num || num === '0') return '0';
+      const n = parseInt(num);
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return num;
+    }
+
+    // 刷新推特
+    refreshBtn.addEventListener('click', async () => {
+      refreshBtn.disabled = true;
+      showStatus('🔄 正在抓取推特...', 'loading');
+      
+      try {
+        const response = await fetch('/api/refresh', { method: 'POST' });
+        const result = await response.json();
+        
+        if (result.success) {
+          showStatus(`✅ 成功！抓取了 ${result.count} 条推文`, 'success');
+          await loadTweets();
+        } else {
+          throw new Error(result.error || '未知错误');
+        }
+      } catch (error) {
+        showStatus(`❌ 失败: ${error.message}`, 'error');
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    });
+
+    // 清理旧数据
+    cleanupBtn.addEventListener('click', async () => {
+      if (!confirm('确定清理超过60天的旧数据吗？')) return;
+      
+      cleanupBtn.disabled = true;
+      showStatus('🗑️ 正在清理...', 'loading');
+      
+      try {
+        const response = await fetch('/api/cleanup', { method: 'POST' });
+        const result = await response.json();
+        showStatus(`✅ 清理完成！删除了 ${result.deleted} 个文件`, 'success');
+      } catch (error) {
+        showStatus(`❌ 清理失败: ${error.message}`, 'error');
+      } finally {
+        cleanupBtn.disabled = false;
+      }
+    });
+
+    // 导出数据
+    exportBtn.addEventListener('click', () => {
+      window.location.href = '/api/export';
+    });
+
+    // 页面加载时获取数据
+    loadTweets();
+    
+    // 每5分钟自动刷新
+    setInterval(loadTweets, 5 * 60 * 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+# 忽略系统和临时文件
+.DS_Store
+*.log
+*.pid
+.env
+.env.local
+
+# 忽略 Node.js 依赖
+node_modules/
+package-lock.json
+yarn.lock
+
+# 忽略数据文件（避免泄露个人数据）
+data/musk_tweets/*.json
+data/musk_tweets/videos/*
+
+# 保留目录结构
+!data/musk_tweets/.gitkeep
+!data/musk_tweets/videos/.gitkeep
+
+# 忽略个人配置文件
+AGENTS.md
+USER.md
+MEMORY.md
+SOUL.md
+IDENTITY.md
+HEARTBEAT.md
+TOOLS.md
+BOOTSTRAP.md
+SYSTEM_CONFIG.md
+memory/
+.learnings/
+.openclaw/
+config/
+
+# 忽略临时文件
+*.tmp
+*.bak
+*.swp
+*~
+
+# 忽略截图和测试文件
+screenshots/
+*.png
+!trump-tracker.png
+
+# 忽略其他测试文件
+demo_code.py
+extract_tweets.js
+extract_tweets_v2.js
+elon_musk_tweets.md
+comparison.md
+musk-tracker-plan.md
